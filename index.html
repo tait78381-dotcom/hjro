@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Free Fire Max</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #0b0e14;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+            transition: background 0.3s;
+        }
+        body.theme-dark { background: #0b0e14; }
+        body.theme-light { background: #e8ecf2; }
+        body.theme-blue { background: #0a1628; }
+        body.theme-purple { background: #140d1f; }
+        body.theme-green { background: #0a1a12; }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: #161c26;
+            border-radius: 28px;
+            padding: 22px 18px 26px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.8);
+            border: 1px solid #29303f;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        body.theme-light .container { background: #f0f4fa; border-color: #c8d0dd; }
+        body.theme-blue .container { background: #0d1b33; border-color: #1d3a6b; }
+        body.theme-purple .container { background: #1c112b; border-color: #3d2860; }
+        body.theme-green .container { background: #0f231a; border-color: #1d4a35; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #f5c542;
+        }
+        body.theme-light .header h1 { color: #c9941e; }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            background: #d63d2a;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 16px;
+            border-radius: 40px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .clock {
+            font-size: 13px;
+            font-weight: 600;
+            color: #a8b8d4;
+            background: #1e2634;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #2c3547;
+            text-align: center;
+            min-width: 100px;
+            font-variant-numeric: tabular-nums;
+        }
+        .clock .date {
+            font-size: 10px;
+            font-weight: 400;
+            opacity: 0.7;
+            display: block;
+        }
+        body.theme-light .clock { background: #e2e8f0; color: #2d3748; border-color: #cbd5e0; }
+
+        .sub-header {
+            font-size: 13px;
+            color: #6f80a2;
+            margin: 6px 0 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #232b3b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        body.theme-light .sub-header { color: #4a5568; border-bottom-color: #cbd5e0; }
+
+        .theme-picker {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .theme-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.15s;
+            flex-shrink: 0;
+        }
+        .theme-dot.active { border-color: #f5c542; transform: scale(1.1); }
+        .theme-dot.dark { background: #0b0e14; }
+        .theme-dot.light { background: #e8ecf2; }
+        .theme-dot.blue { background: #0a1628; }
+        .theme-dot.purple { background: #140d1f; }
+        .theme-dot.green { background: #0a1a12; }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #232b3b;
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6f80a2;
+            background: #1e2634;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid #2c3547;
+        }
+        body.theme-light .tab { background: #e2e8f0; color: #4a5568; border-color: #b0c0d0; }
+        .tab.active {
+            background: #f5c542;
+            color: #121a26;
+            border-color: #f5c542;
+        }
+        body.theme-light .tab.active { background: #c9941e; color: #fff; border-color: #c9941e; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #a8b8d4;
+            margin-bottom: 8px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.theme-light .section-label { color: #4a5568; }
+        .section-label .badge-small {
+            font-size: 11px;
+            font-weight: 400;
+            color: #d63d2a;
+            background: #1e2634;
+            padding: 2px 12px;
+            border-radius: 30px;
+            border: 1px solid #2c3547;
+        }
+        body.theme-light .badge-small { background: #e2e8f0; border-color: #b0c0d0; }
+
+        .proxy-item {
+            background: #1e2634;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1.5px solid #2c3547;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        body.theme-light .proxy-item { background: #f7fafc; border-color: #d2dce8; }
+        body.theme-blue .proxy-item { background: #10233d; border-color: #1d3a6b; }
+        body.theme-purple .proxy-item { background: #241737; border-color: #3d2860; }
+        body.theme-green .proxy-item { background: #142b20; border-color: #1d4a35; }
+
+        .proxy-item.active { border-color: #f5c542; background: #252f42; }
+        body.theme-light .proxy-item.active { background: #edf2f7; border-color: #c9941e; }
+        body.theme-blue .proxy-item.active { background: #142d52; border-color: #f5c542; }
+        body.theme-purple .proxy-item.active { background: #2e1c47; border-color: #f5c542; }
+        body.theme-green .proxy-item.active { background: #1a3a2a; border-color: #f5c542; }
+
+        .proxy-item .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .proxy-item .fake-check {
+            width: 20px;
+            height: 20px;
+            background: #141b26;
+            border: 2px solid #363f55;
+            border-radius: 5px;
+            flex-shrink: 0;
+            transition: 0.12s;
+        }
+        body.theme-light .proxy-item .fake-check { background: #e2e8f0; border-color: #b0c0d0; }
+        .proxy-item .fake-check.checked {
+            background: #f5c542;
+            border-color: #f5c542;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #121a26;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .proxy-item .label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #d8e0ee;
+        }
+        body.theme-light .proxy-item .label { color: #2d3748; }
+        .proxy-item .label small {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: #6d7e9e;
+            margin-top: 1px;
+        }
+        body.theme-light .proxy-item .label small { color: #718096; }
+
+        .switch {
+            width: 48px;
+            height: 28px;
+            background: #2a3448;
+            border-radius: 40px;
+            position: relative;
+            flex-shrink: 0;
+            transition: 0.2s;
+            border: 1px solid #3b465e;
+            cursor: pointer;
+        }
+        body.theme-light .switch { background: #cbd5e0; border-color: #b0c0d0; }
+        .switch.on { background: #f5c542; border-color: #f5c542; }
+        .switch .thumb {
+            width: 22px;
+            height: 22px;
+            background: #f0f4ff;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+        }
+        body.theme-light .switch .thumb { background: #fff; }
+        .switch.on .thumb { left: 22px; background: #121a26; }
+
+        .select-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 6px 0 12px;
+        }
+        .select-group select {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #1e2634;
+            color: #d8e0ee;
+            border: 1.5px solid #2c3547;
+            font-size: 14px;
+            font-weight: 500;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236f80a2' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            cursor: pointer;
+        }
+        body.theme-light .select-group select { background: #f7fafc; color: #2d3748; border-color: #d2dce8; }
+        .select-group select:focus { outline: none; border-color: #f5c542; }
+
+        .color-options {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .color-options label {
+            font-size: 13px;
+            color: #a8b8d4;
+        }
+        body.theme-light .color-options label { color: #4a5568; }
+        .color-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .color-dot.active { border-color: #f5c542; transform: scale(1.1); }
+        .color-dot.red { background: #e57373; }
+        .color-dot.blue { background: #64b5f6; }
+        .color-dot.green { background: #81c784; }
+        .color-dot.yellow { background: #f5c542; }
+        .color-dot.purple { background: #b39ddb; }
+        .color-dot.orange { background: #ffb74d; }
+
+        .warning-msg {
+            text-align: center;
+            color: #f5c542;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 12px 0 6px;
+            padding: 8px 12px;
+            background: #1e2634;
+            border-radius: 12px;
+            border: 1px solid #f5c542;
+        }
+        body.theme-light .warning-msg { background: #edf2f7; }
+
+        .btn-open {
+            width: 100%;
+            padding: 16px 0;
+            background: #f5c542;
+            border: none;
+            border-radius: 60px;
+            font-size: 20px;
+            font-weight: 800;
+            color: #121a26;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #b3871e;
+            transition: 0.06s linear;
+            margin-top: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn-open:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #b3871e;
+        }
+        .toast {
+            font-size: 13px;
+            color: #6f80a2;
+            text-align: center;
+            margin-top: 14px;
+            min-height: 20px;
+        }
+        body.theme-light .toast { color: #4a5568; }
+
+        @media (max-width: 420px) {
+            .header h1 { font-size: 18px; }
+            .clock { font-size: 11px; min-width: 80px; }
+            .proxy-item .label { font-size: 13px; }
+            .btn-open { font-size: 16px; }
+            .tabs .tab { font-size: 12px; padding: 4px 12px; }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+<div class="container" id="app">
+    <!-- HEADER -->
+    <div class="header">
+        <h1>Free Fire Max</h1>
+        <div class="header-right">
+            <span class="clock" id="clockDisplay">
+                <span id="timeDisplay">--:--:--</span>
+                <span class="date" id="dateDisplay">--/--/----</span>
+            </span>
+            <span class="badge">AUTO</span>
+        </div>
+    </div>
+    <div class="sub-header">
+        <span>com.dts.ffm</span>
+        <div class="theme-picker">
+            <div class="theme-dot dark active" data-theme="dark" title="Tối"></div>
+            <div class="theme-dot light" data-theme="light" title="Sáng"></div>
+            <div class="theme-dot blue" data-theme="blue" title="Xanh dương"></div>
+            <div class="theme-dot purple" data-theme="purple" title="Tím"></div>
+            <div class="theme-dot green" data-theme="green" title="Xanh lá"></div>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <div class="tab active" data-tab="proxy">Proxy</div>
+        <div class="tab" data-tab="mod">Mod NV</div>
+        <div class="tab" data-tab="location">Định Vị</div>
+        <div class="tab" data-tab="weapon">Mod Súng</div>
+    </div>
+
+    <!-- TAB PROXY -->
+    <div class="tab-content active" id="tab-proxy">
+        <div class="section-label">
+            PROXY DELTA VIP
+            <span class="badge-small">AUTO</span>
+        </div>
+        <div class="proxy-item" data-key="body" data-group="proxy">
+            <div class="left">
+                <div class="fake-check" id="chk-body"></div>
+                <span class="label">Proxy Body <small>Full Đỏ Xoá Màu Vàng</small></span>
+            </div>
+            <div class="switch" id="sw-body"><div class="thumb"></div></div>
+        </div>
+        <div class="proxy-item" data-key="coV1" data-group="proxy">
+            <div class="left">
+                <div class="fake-check" id="chk-coV1"></div>
+                <span class="label">Cổ V1 <small>Aim Cổ Ít Lộ Hơn</small></span>
+            </div>
+            <div class="switch" id="sw-coV1"><div class="thumb"></div></div>
+        </div>
+        <div class="proxy-item" data-key="coV2" data-group="proxy">
+            <div class="left">
+                <div class="fake-check" id="chk-coV2"></div>
+                <span class="label">Cổ V2 <small>Vùng Cổ Màu Đỏ To Hơn, Bám Hơn</small></span>
+            </div>
+            <div class="switch" id="sw-coV2"><div class="thumb"></div></div>
+        </div>
+        <div class="proxy-item" data-key="drag" data-group="proxy">
+            <div class="left">
+                <div class="fake-check" id="chk-drag"></div>
+                <span class="label">Proxy Drag <small>Hỗ Trợ Kéo Nhẹ Tâm Lên Đỉnh Đầu</small></span>
+            </div>
+            <div class="switch" id="sw-drag"><div class="thumb"></div></div>
+        </div>
+        <div class="proxy-item" data-key="magic" data-group="proxy">
+            <div class="left">
+                <div class="fake-check" id="chk-magic"></div>
+                <span class="label">Proxy Magic <small>Đạn Ma Thuật</small></span>
+            </div>
+            <div class="switch" id="sw-magic"><div class="thumb"></div></div>
+        </div>
+    </div>
+
+    <!-- TAB MOD NV -->
+    <div class="tab-content" id="tab-mod">
+        <div class="section-label">Chọn Nhân Vật</div>
+        <div class="select-group">
+            <select id="charSelect">
+                <option value="alok">Alok Thức Tỉnh</option>
+                <option value="ignis">Ignis</option>
+            </select>
+        </div>
+        <div class="section-label">Tóc</div>
+        <div class="select-group">
+            <select id="hairSelect">
+                <option value="none">Không chọn</option>
+                <option value="tvc1">TVC1</option>
+                <option value="tvc2">TVC2</option>
+                <option value="langkhach">Lãng Khách Tím</option>
+                <option value="soicn">Sói Công Nghệ</option>
+            </select>
+        </div>
+        <div class="section-label">Mặt</div>
+        <div class="select-group">
+            <select id="faceSelect">
+                <option value="none">Không chọn</option>
+                <option value="naco">Nạ Cỏ</option>
+                <option value="nadungnham">Nạ Dung Nham</option>
+                <option value="nalua">Nạ Lửa</option>
+            </select>
+        </div>
+        <div class="section-label">Áo</div>
+        <div class="select-group">
+            <select id="shirtSelect">
+                <option value="none">Không chọn</option>
+                <option value="tvc1">TVC1</option>
+                <option value="tvc2">TVC2</option>
+                <option value="dongu">Đồ Ngủ</option>
+                <option value="rankht">Áo Rank Huyền Thoại</option>
+                <option value="vebinh">Vệ Binh</option>
+                <option value="levi">Áo LeVi</option>
+                <option value="dabong">Áo Đá Bóng</option>
+            </select>
+        </div>
+        <div class="section-label">Quần</div>
+        <div class="select-group">
+            <select id="pantSelect">
+                <option value="none">Không chọn</option>
+                <option value="quanngu">Quần Ngủ</option>
+                <option value="quanvebinh">Quần Vệ Binh</option>
+                <option value="quantvc2">Quần TVC2</option>
+            </select>
+        </div>
+        <div id="fistGroup" style="display:none;">
+            <div class="section-label">Nắm Đấm (Ignis)</div>
+            <div class="select-group">
+                <select id="fistSelect">
+                    <option value="none">Không chọn</option>
+                    <option value="nhatquyen">Nhất quyền</option>
+                    <option value="hoaquyen">Hoả quyền</option>
+                    <option value="longquyen">Long quyền</option>
+                    <option value="xichquyen">Xích quyền</option>
+                    <option value="chidori">Chidori</option>
+                    <option value="tuquyen">Tử quyền</option>
+                </select>
+            </div>
+        </div>
+        <div class="proxy-item" data-key="modChar" data-group="mod">
+            <div class="left">
+                <div class="fake-check" id="chk-modChar"></div>
+                <span class="label">Kích Hoạt Mod <small>Áp dụng cho nhân vật đã chọn</small></span>
+            </div>
+            <div class="switch" id="sw-modChar"><div class="thumb"></div></div>
+        </div>
+    </div>
+
+    <!-- TAB ĐỊNH VỊ -->
+    <div class="tab-content" id="tab-location">
+        <div class="section-label">Định Vị</div>
+        <div class="select-group">
+            <select id="locSelect">
+                <option value="player">Định Vị Nhân Vật</option>
+                <option value="fullgun">Định Vị Full Súng</option>
+            </select>
+        </div>
+        <div class="section-label" style="margin-top:6px;">Chọn Màu Chấm</div>
+        <div class="color-options">
+            <label>Màu:</label>
+            <div class="color-dot red active" data-color="#e57373" title="Đỏ"></div>
+            <div class="color-dot blue" data-color="#64b5f6" title="Xanh dương"></div>
+            <div class="color-dot green" data-color="#81c784" title="Xanh lá"></div>
+            <div class="color-dot yellow" data-color="#f5c542" title="Vàng"></div>
+            <div class="color-dot purple" data-color="#b39ddb" title="Tím"></div>
+            <div class="color-dot orange" data-color="#ffb74d" title="Cam"></div>
+        </div>
+        <div class="proxy-item" data-key="locEnable" data-group="location">
+            <div class="left">
+                <div class="fake-check" id="chk-locEnable"></div>
+                <span class="label">Bật Định Vị</span>
+            </div>
+            <div class="switch" id="sw-locEnable"><div class="thumb"></div></div>
+        </div>
+    </div>
+
+    <!-- TAB MOD SÚNG -->
+    <div class="tab-content" id="tab-weapon">
+        <div class="section-label">Mod M1887 Phong Xà</div>
+        <div class="select-group">
+            <select id="weaponSelect">
+                <option value="none">Không chọn</option>
+                <option value="shotcat">Shot Cát</option>
+                <option value="shotchó">Shot Chó Shiba</option>
+                <option value="shotone">Shot One Pun Man</option>
+                <option value="shotlv7">Shot Nâng Cấp LV7</option>
+                <option value="shotdigi">Shot DiGiMon</option>
+            </select>
+        </div>
+        <div class="proxy-item" data-key="weaponMod" data-group="weapon">
+            <div class="left">
+                <div class="fake-check" id="chk-weaponMod"></div>
+                <span class="label">Kích Hoạt Mod Súng</span>
+            </div>
+            <div class="switch" id="sw-weaponMod"><div class="thumb"></div></div>
+        </div>
+    </div>
+
+    <!-- WARNING -->
+    <div class="warning-msg" id="warningMsg">⚠️ Bạn chỉ có thể dùng 1 chức năng vui lòng chọn 1 chức năng bạn muốn</div>
+
+    <button class="btn-open" id="btnOpen">MỞ GAME</button>
+    <div class="toast" id="toast">🔘 Chọn chức năng trước khi mở game</div>
+</div>
+
+<script>
+    (function() {
+        // ===== STATE =====
+        const state = {
+            body: false,
+            coV1: false,
+            coV2: false,
+            drag: false,
+            magic: false,
+            modChar: false,
+            locEnable: false,
+            weaponMod: false
+        };
+        let selectedChar = 'alok';
+        let selectedColor = '#e57373';
+
+        // ===== DOM REFS =====
+        const proxyItems = {
+            body: { item: document.querySelector('[data-key="body"]'), chk: document.getElementById('chk-body'), sw: document.getElementById('sw-body') },
+            coV1: { item: document.querySelector('[data-key="coV1"]'), chk: document.getElementById('chk-coV1'), sw: document.getElementById('sw-coV1') },
+            coV2: { item: document.querySelector('[data-key="coV2"]'), chk: document.getElementById('chk-coV2'), sw: document.getElementById('sw-coV2') },
+            drag: { item: document.querySelector('[data-key="drag"]'), chk: document.getElementById('chk-drag'), sw: document.getElementById('sw-drag') },
+            magic: { item: document.querySelector('[data-key="magic"]'), chk: document.getElementById('chk-magic'), sw: document.getElementById('sw-magic') },
+            modChar: { item: document.querySelector('[data-key="modChar"]'), chk: document.getElementById('chk-modChar'), sw: document.getElementById('sw-modChar') },
+            locEnable: { item: document.querySelector('[data-key="locEnable"]'), chk: document.getElementById('chk-locEnable'), sw: document.getElementById('sw-locEnable') },
+            weaponMod: { item: document.querySelector('[data-key="weaponMod"]'), chk: document.getElementById('chk-weaponMod'), sw: document.getElementById('sw-weaponMod') }
+        };
+
+        const btnOpen = document.getElementById('btnOpen');
+        const toast = document.getElementById('toast');
+        const warning = document.getElementById('warningMsg');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const charSelect = document.getElementById('charSelect');
+        const locSelect = document.getElementById('locSelect');
+        const hairSelect = document.getElementById('hairSelect');
+        const faceSelect = document.getElementById('faceSelect');
+        const shirtSelect = document.getElementById('shirtSelect');
+        const pantSelect = document.getElementById('pantSelect');
+        const fistSelect = document.getElementById('fistSelect');
+        const weaponSelect = document.getElementById('weaponSelect');
+        const fistGroup = document.getElementById('fistGroup');
+
+        // ===== LOAD SAVED =====
+        try {
+            const saved = localStorage.getItem('ffproxy_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(state, parsed);
+                if (parsed.selectedChar) selectedChar = parsed.selectedChar;
+                if (parsed.selectedColor) selectedColor = parsed.selectedColor;
+                if (parsed.locType) locSelect.value = parsed.locType;
+                if (parsed.hair) hairSelect.value = parsed.hair;
+                if (parsed.face) faceSelect.value = parsed.face;
+                if (parsed.shirt) shirtSelect.value = parsed.shirt;
+                if (parsed.pant) pantSelect.value = parsed.pant;
+                if (parsed.fist) fistSelect.value = parsed.fist;
+                if (parsed.weapon) weaponSelect.value = parsed.weapon;
+            }
+            const theme = localStorage.getItem('ffproxy_theme') || 'dark';
+            document.body.className = 'theme-' + theme;
+            document.querySelectorAll('.theme-dot').forEach(el => {
+                el.classList.toggle('active', el.dataset.theme === theme);
+            });
+            const color = localStorage.getItem('ffproxy_color') || '#e57373';
+            document.querySelectorAll('.color-dot').forEach(el => {
+                el.classList.toggle('active', el.dataset.color === color);
+            });
+            selectedColor = color;
+            if (saved && JSON.parse(saved).charSelected) {
+                charSelect.value = JSON.parse(saved).charSelected;
+            }
+        } catch (_) {}
+
+        // ===== CLOCK =====
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2,'0');
+            const m = String(now.getMinutes()).padStart(2,'0');
+            const s = String(now.getSeconds()).padStart(2,'0');
+            timeDisplay.textContent = h + ':' + m + ':' + s;
+            const d = now.getDate();
+            const mon = now.getMonth()+1;
+            const y = now.getFullYear();
+            dateDisplay.textContent = String(d).padStart(2,'0') + '/' + String(mon).padStart(2,'0') + '/' + y;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ===== RENDER =====
+        function render() {
+            for (const key in state) {
+                const val = state[key];
+                const refs = proxyItems[key];
+                if (!refs) continue;
+                refs.item.classList.toggle('active', val);
+                refs.chk.classList.toggle('checked', val);
+                refs.chk.textContent = val ? '✓' : '';
+                refs.sw.classList.toggle('on', val);
+            }
+            localStorage.setItem('ffproxy_state', JSON.stringify({
+                ...state,
+                selectedChar: selectedChar,
+                selectedColor: selectedColor,
+                locType: locSelect.value,
+                charSelected: charSelect.value,
+                hair: hairSelect.value,
+                face: faceSelect.value,
+                shirt: shirtSelect.value,
+                pant: pantSelect.value,
+                fist: fistSelect.value,
+                weapon: weaponSelect.value
+            }));
+            // Hiển thị/ẩn fist group theo nhân vật
+            fistGroup.style.display = charSelect.value === 'ignis' ? 'block' : 'none';
+        }
+
+        // ===== COUNT ACTIVE FUNCTIONS =====
+        function countActive() {
+            let count = 0;
+            for (const key in state) {
+                if (state[key]) count++;
+            }
+            return count;
+        }
+
+        // ===== TOGGLE =====
+        function toggle(key) {
+            const newVal = !state[key];
+            if (newVal) {
+                // Nếu đang bật, kiểm tra số lượng
+                const activeCount = countActive();
+                if (activeCount >= 1) {
+                    warning.style.display = 'block';
+                    toast.textContent = '⚠️ Bạn chỉ có thể dùng 1 chức năng vui lòng chọn 1 chức năng bạn muốn';
+                    return;
+                }
+                warning.style.display = 'none';
+            }
+            state[key] = newVal;
+            render();
+            const status = state[key] ? 'BẬT' : 'TẮT';
+            toast.textContent = '✅ ' + key + ' → ' + status;
+            if (!state[key]) {
+                // Nếu tắt, kiểm tra còn active nào không
+                if (countActive() === 0) {
+                    warning.style.display = 'block';
+                }
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+                document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ===== COLOR PICKER =====
+        document.querySelectorAll('.color-dot').forEach(el => {
+            el.addEventListener('click', function() {
+                document.querySelectorAll('.color-dot').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                selectedColor = this.dataset.color;
+                localStorage.setItem('ffproxy_color', selectedColor);
+                render();
+            });
+        });
+
+        // ===== SELECT CHANGE =====
+        charSelect.addEventListener('change', function() {
+            selectedChar = this.value;
+            render();
+        });
+        locSelect.addEventListener('change', function() { render(); });
+        hairSelect.addEventListener('change', function() { render(); });
+        faceSelect.addEventListener('change', function() { render(); });
+        shirtSelect.addEventListener('change', function() { render(); });
+        pantSelect.addEventListener('change', function() { render(); });
+        fistSelect.addEventListener('change', function() { render(); });
+        weaponSelect.addEventListener('change', function() { render(); });
+
+        // ===== OPEN GAME =====
+        function openGame() {
+            const activeList = Object.keys(state).filter(k => state[k]);
+            const char = charSelect.value;
+            const loc = locSelect.value;
+            const color = selectedColor;
+            const hair = hairSelect.value;
+            const face = faceSelect.value;
+            const shirt = shirtSelect.value;
+            const pant = pantSelect.value;
+            const fist = fistSelect.value;
+            const weapon = weaponSelect.value;
+            const activeCount = activeList.length;
+
+            if (activeCount === 0) {
+                toast.textContent = '⚠️ Chưa bật chức năng nào — vẫn mở game';
+            } else {
+                toast.textContent = '🚀 Mở game với: ' + activeList.join(', ') + ' | NV: ' + char + ' | ĐV: ' + loc + ' | Màu: ' + color;
+            }
+
+            const shortcutName = 'Free Fire Max';
+            const shortcutUrl = 'shortcuts://run-shortcut?name=' + encodeURIComponent(shortcutName);
+            const win = window.open(shortcutUrl, '_blank');
+
+            setTimeout(() => {
+                if (!win || win.closed) {
+                    window.location.href = 'https://apps.apple.com/vn/app/free-fire-max/id1480516829?l=vi';
+                }
+            }, 500);
+        }
+
+        // ===== THEME =====
+        function setTheme(theme) {
+            document.body.className = 'theme-' + theme;
+            document.querySelectorAll('.theme-dot').forEach(el => {
+                el.classList.toggle('active', el.dataset.theme === theme);
+            });
+            localStorage.setItem('ffproxy_theme', theme);
+        }
+
+        // ===== ATTACH EVENTS =====
+        for (const key in proxyItems) {
+            const refs = proxyItems[key];
+            refs.item.addEventListener('click', function(e) {
+                if (e.target.closest('.switch')) return;
+                toggle(key);
+            });
+            refs.sw.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggle(key);
+            });
+        }
+
+        btnOpen.addEventListener('click', openGame);
+
+        document.querySelectorAll('.theme-dot').forEach(el => {
+            el.addEventListener('click', function() {
+                setTheme(this.dataset.theme);
+            });
+        });
+
+        // ===== INIT =====
+        render();
+        toast.textContent = '🔘 Chọn chức năng trước khi mở game';
+        warning.style.display = 'block';
+    })();
+</script>
+</body>
+</html>
